@@ -1,5 +1,8 @@
 import { getInput } from "./weather";
 
+import humidity from './svgs/icon/humidity.png'
+import { DayData } from "./format";
+
 const formatStr = (str) => {
             
 
@@ -16,6 +19,7 @@ const formatStr = (str) => {
 
 let isError = false;
 
+
 function populateInput(data) {
 
     let week = data.weatherData;
@@ -25,62 +29,40 @@ function populateInput(data) {
     let body = document.querySelector('body');
 
     let date = document.querySelector(".date");
-    let location = document.querySelector(".location_info");
     let infoIcon = document.querySelector(".info_i");
-
-    let dayWrapper = document.querySelector(".card-wrapper");
-    let dayDesc = document.querySelector(".dayDesc");
-    let curDay = document.querySelector(".currDay");
+    
+    let dayDesc = document.querySelector("h3");
+    let iconDay = document.querySelector('.iconDay')
+    let sun = document.querySelector('.sun')
+    let dayTemp = document.querySelector('.dayTemp')
+    let curDay = document.querySelector(".baseInfo");
 
     let nav = document.querySelector(".nav")
     let wDesc = document.querySelector(".wDesc");
     let wWrapper = document.querySelector(".week-wrapper");
     let indicator = document.querySelector(".bar");
+    let stat = document.querySelectorAll('.stat')
     console.log(data)
 
     //generate info for the day
     const generateDayCard = (dayData) => {
 
-        let icon = document.createElement("img");
-        let sun = document.createElement("div");
         let temp = document.querySelector(".temp");
         let feelLike = document.createElement("div");
 
-        if (dayData.icon.includes('rain') || day.icon.includes('showers')) {
-            body.classList.add("rain");
-        }
-        else if (dayData.icon.includes('snow')){
-            body.classList.add("snow");
-        }
-        else if (dayData.icon.includes('cloudy')){
-            body.classList.add("cloudy");
-        }
-        else if (dayData.icon.includes("day")){
-            body.classList.add("sunny");
-        }
-
-
-        infoIcon.appendChild(icon);
-        dayData.img.then((src)=> {
-                icon.setAttribute("src", src);
-        })
-
-        sun.classList.add("sun")
-        infoIcon.appendChild(sun);
-        let sunrise = document.createElement("div");
-        let sunset = document.createElement("div");
-        let rise = document.createElement("div");
-        let set = document.createElement("div");
-
-        sun.appendChild(sunrise);
-        sun.appendChild(rise);
-        sun.appendChild(sunset);
-        sun.appendChild(set);
-        
-        sunrise.textContent = `Sunrise:`;
-        sunset.textContent = `Sunset: `;
-        rise.textContent =  `${dayData.sunrise}`
-        set.textContent = `${dayData.sunset}`
+        // if (dayData.icon.includes('rain') || day.icon.includes('showers')) {
+        //     body.classList.add("rain");
+        // }
+        // else if (dayData.icon.includes('snow')){
+        //     body.classList.add("snow");
+        // }
+        // else if (dayData.icon.includes('cloudy')){
+        //     body.classList.add("cloudy");
+        // }
+        // else if (dayData.icon.includes("day")){
+        //     body.classList.add("sunny");
+        // }
+        infoIcon.textContent = formatStr(dayData.icon)
 
         temp.textContent = dayData.temp;
         temp.appendChild(feelLike);
@@ -89,81 +71,90 @@ function populateInput(data) {
 
         feelLike.textContent = `Feels like: ${dayData.feelLike}`;
 
-        let dayDisplayProp = 
-        [   "cloud","humidity","wind","snow"    ]
+        let dayCard = 
+        [   "cloud","humid","wind", 'snow'   ]
 
-        for (let i = 0; i < dayDisplayProp.length; i++){
-
-            let card = document.createElement("div");
-            let stat = document.createElement("div");
-
-            dayWrapper.appendChild(card);
-            card.classList.add("card");
-            switch (dayDisplayProp[i]) {
+        for (let i = 0; i < dayCard.length; i++){ 
+            switch (dayCard[i]) {
                 case "cloud":
-                    card.textContent = "Cloud cover";
-                    stat.textContent = dayData.cloud;
-                    card.appendChild(stat);
+                    stat[i].textContent = dayData.cloud
                     continue;
-                case "humidity":
-                    card.textContent = "Humidity";
-                    stat.textContent = dayData.humidity;
-                    card.appendChild(stat);
+                case "humid":
+                    stat[i].textContent = dayData.humidity
                     continue;
                 case "wind":
-                    card.textContent = "Wind Speed";
-                    stat.textContent = dayData.wind;
-                    card.appendChild(stat);
+                    stat[i].textContent = dayData.wind
                     continue;
                 case "snow":
-                    card.textContent = "Snow";
-                    stat.textContent = dayData.snow;
-                    card.appendChild(stat);
+                    stat[i].textContent = dayData.snow          
                     continue;
                 default:
                     break;
-            }
+            }            
         }
+
+        const sunrise = document.querySelector('.sunrise')
+        const sunset = document.querySelector('.sunset')
+
+        const tempmax = document.querySelector('.max')
+        const tempmin = document.querySelector('.min')
+
+        let e = [sunrise, sunset, tempmax, tempmin]
+        
+        e.forEach((ele) => {
+            ele.innerHTML = `${formatStr(ele.className)}:`
+        })
+        dayDesc.textContent = dayData.desc
+        
+        let rise = document.createElement('div');
+        let set = document.createElement('div');
+        let max = document.createElement('div');
+        let min = document.createElement('div');
+
+        rise.textContent = dayData.sunrise
+        set.textContent = dayData.sunset
+        sunrise.appendChild(rise)
+        sunset.appendChild(set)
+
+        max.textContent = dayData.tempmax
+        min.textContent = dayData.tempmin 
+        tempmax.appendChild(max)
+        tempmin.appendChild(min)
+
     }
 
     const  generateWeekNav = () => {
 
         let card
-
         let pointer = document.createElement("div");
-
         indicator.appendChild(pointer)
-
         indicator.classList.add("wIndicator");
         pointer.classList.add("pointer");
 
-        
-
-        days.forEach((day, index) => {
+        days.forEach(async (day, index) => {
             card = document.createElement("div");
             wWrapper.appendChild(card);
             card.classList.add("weekCard");
-            card.textContent = day.date
+            card.textContent = day.temp
             
-            let icon = document.createElement("img");
-            card.appendChild(icon)
-            day.img.then((src) => {
-                icon.setAttribute("src", src);
-            })
-
             let desc = document.createElement("div");
             desc.classList.add("wcDesc");
             card.appendChild(desc);
-            desc.textContent = formatStr(day.icon)
-            
+            desc.textContent = day.date
+
             card.addEventListener("click", () => {
                 body.className = "";
-                infoIcon.innerHTML = ""
-                dayWrapper.innerHTML = "";
+                // infoIcon.innerHTML = ""
+                stat.textContent = ''
                 dayDesc.textContent = day.desc;
                 generateDayCard(day);
                 movePointer(index)
             });   
+
+            let icon = document.createElement("img");
+            card.appendChild(icon)
+            icon.setAttribute("src", await day.img)
+            
         });
 
         const movePointer = (index) => {
@@ -186,9 +177,9 @@ function populateInput(data) {
         locIcon.classList.add("locIcon");
         //generate cards
         body.className = "";
-        infoIcon.innerHTML = ""
-        dayWrapper.innerHTML = "";
-        dayDesc.textContent = day.desc;
+        // infoIcon.innerHTML = ""
+
+        stat.textContent = ''
         generateDayCard(day);
         //gen week nav
         indicator.innerHTML = "";
@@ -210,45 +201,12 @@ export function handleInput () {
 
     let defaultLocation = "Ho Chi Minh City"
 
-    //create clock (ai code cause im lazy)
-    function getTimezoneWithAbbreviation(date) {
-        const fullTimezone = new Intl.DateTimeFormat('en-US', { timeZoneName: 'long' })
-          .formatToParts(date)
-          .find(part => part.type === 'timeZoneName')
-          .value;
-      
-        const shortTimezone = new Intl.DateTimeFormat('en-US', { timeZoneName: 'short' })
-          .formatToParts(date)
-          .find(part => part.type === 'timeZoneName')
-          .value;
-      
-        return `${fullTimezone} (${shortTimezone})`;
-      }
-
-    
-    function updateTime() {
-        const now = new Date();
-
-        let hours = now.getHours();
-        let minutes = now.getMinutes();
-        
-
-        // Format with leading zeros
-        hours = hours.toString().padStart(2, '0');
-        minutes = minutes.toString().padStart(2, '0');
-
-
-        const timeString = `${hours}:${minutes}`;
-        document.querySelector('.t').textContent = timeString;
-        document.querySelector(".timezone").textContent = getTimezoneWithAbbreviation(now);
-    }
-    setInterval(updateTime, 1000); // Calls updateClock every second
     //default location
-    window.addEventListener('load',async (e) => {
+    window.addEventListener('load',async () => {
         isError = false;
             data = await getInput(defaultLocation,defaultIndex);
             
-            if (data.weatherData === undefined){//fix error condition
+            if (data.weatherData === undefined){
                 alert("Please enter another location")
                 isError = true;
             }
@@ -256,16 +214,16 @@ export function handleInput () {
     })
 
     //handle input
-    input.addEventListener("keyup", () => {
-        locationInput = `${input.value}`;
-    });
+    // input.addEventListener("keyup", () => {
+    //     locationInput = `${input.value}`;
+    // });
 
     window.addEventListener("keypress",async (event) =>{
         if(event.key === "Enter"){
             isError = false;
-            data = await getInput(locationInput,defaultIndex);
+            data = await getInput(input.value,defaultIndex);
             
-            if (data.weatherData === undefined){//fix error condition
+            if (data.weatherData === undefined){
                 alert("Please enter another location")
                 isError = true;
             }

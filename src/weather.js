@@ -1,7 +1,6 @@
-let key = "Z264L688M27C4KGK7AFYHF9LG";//please don't mess with it D:
+let key = "Z264L688M27C4KGK7AFYHF9LG";
 import {WeekData, DayData} from "./format.js"
 
-//fetch data from visualcrossing
 async function getData (location, key) {
     let response;
     let data;
@@ -12,15 +11,12 @@ async function getData (location, key) {
     response = await data.json();
 
     return response;
-   
 }
-//get input from user and create data obj for use
+
 export async function getInput (location) {
     let data;
-
-    
     try{
-        //get input and fetch data from input
+
         data = await getData(`${location}`,key);
         console.log(data)
     }
@@ -28,7 +24,6 @@ export async function getInput (location) {
         console.log(error)
         return error
     }
-        //process the data
         let weatherData =  new WeekData(data);
         let daysData = []
         weatherData.days.forEach((day,index) => {
